@@ -1,68 +1,53 @@
-# ~/.bashrc - Custom Configuration for Termux
+# Optional Bash profile for Termux. Source from an existing ~/.bashrc.
+# No external commands are run just by loading this file.
+case $- in
+    *i*) ;;
+    *) return 0 ;;
+esac
 
-# Ensure required packages are installed before using them:
-# Run: pkg install figlet w3m micro
-
-# Custom function to clear the terminal and display a message
-custom_clear() {
-    tput reset  # Clears the terminal screen
-    figlet "Cleaned Tab"  # Displays the welcome message (requires 'figlet' package)
+ss() {
+    if [[ ! -d "$HOME/storage/shared" ]]; then
+        printf '%s\n' 'Shared storage is unavailable. If needed, run termux-setup-storage and grant access.' >&2
+        return 1
+    fi
+    cd -- "$HOME/storage/shared"
 }
 
-# Display a welcome message on terminal startup
-clear
-figlet "Welcome to Termux"  # Requires 'figlet' package
+termux() {
+    local project_dir=${TERMUX_PROJECT_DIR:-"$HOME/projects/Termux"}
+    if [[ ! -d "$project_dir" ]]; then
+        printf 'Project directory not found: %s\n' "$project_dir" >&2
+        return 1
+    fi
+    cd -- "$project_dir"
+}
 
-# Alias the 'clear' command to use custom_clear
-alias clear='custom_clear'
+termux_banner() {
+    if command -v figlet >/dev/null 2>&1; then
+        figlet -- "$1"
+    else
+        printf '%s\n' "$1"
+    fi
+}
 
-# Custom Aliases for Convenience
-alias ss='cd ~/storage/shared/'  # Quick access to shared storage
-alias p='python'  # Short command for Python
-alias sb='source ~/.bashrc'  # Reload .bashrc
-alias eng='enjoy_pandugo'
-alias n='nano'  # Open nano editor
-alias m='micro'  # Open micro editor (requires 'micro' package)
-alias mb='micro ~/.bashrc'  # Edit .bashrc with micro
-alias termux='cd ~/storage/shared/Programs/Termux'  # Navigate to Termux projects
-alias f='figlet'  # Quick figlet command (requires 'figlet' package)
-alias code='code-server'  # Open VS Code Server
-alias ll='ls -la'  # List all files in long format
-alias pkgupdate='pkg update && pkg upgrade -y'  # Update Termux packages
-alias aptupdate='apt update && apt upgrade -y'  # Update APT packages
+good_night() { termux_banner 'Good Night'; }
+good_morning() { termux_banner 'Good Morning'; }
+
+alias p='python'
+alias sb='source ~/.bashrc'
+alias n='nano'
+alias m='micro'
+alias mb='micro ~/.bashrc'
+alias f='figlet'
+alias code='code-server'
+alias ll='ls -la'
+alias pkgupdate='pkg update && pkg upgrade'
+alias aptupdate='apt update && apt upgrade'
 alias c='clear'
 alias cl='clear'
 alias cle='clear'
 alias clea='clear'
-alias phd='pd sh debian'  # Shortcut for Debian shell
 alias e='exit'
+alias eng='exit'
 alias enjoy='exit'
-alias browse='w3m'  # Open text-based web browser (requires 'w3m' package)
-
-# Disable command history logging for privacy
-unset HISTFILE  
-
-# Define a function for exiting Termux safely
-enjoy_pandugo() {
-    pkill -f termux
-    am force-stop com.termux
-    exit
-}
-
-# Custom greeting functions
-good_night() {
-   figlet "Good Night"  # Requires 'figlet' package
-}
-
-good_morning() {
-    figlet "Good Morning"  # Requires 'figlet' package
-}
-
-# Run external motivation script if available
-if [ -f ~/scripts/motivation.py ]; then
-    python3 ~/scripts/motivation.py
-fi
-
-# Reference: Check out my motivational quotes script in the "motivational-quotes-script" repository to run it correctly
-
-# End of .bashrc
+alias browse='w3m'
