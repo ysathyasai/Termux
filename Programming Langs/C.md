@@ -4,8 +4,7 @@
 This guide provides detailed steps on how to install and use C in Termux. Termux is a terminal emulator and Linux environment app for Android. It allows you to run a full-fledged Linux environment on your Android device.
 
 ## Prerequisites
-Before you begin, ensure that you have Termux installed on your Android device. You can download it from the [Google Play Store](https://play.google.com/store/apps/details?id=com.termux) or [F-Droid](https://f-droid.org/en/packages/com.termux/).
-Or else go with this [guide](https://github.com/ysathyasai/Termux/blob/main/Guide.md).
+Follow the [Termux setup guide](../General/BasicSetup.md). Compile and run code in the private home directory, rather than Android shared storage.
 
 ## Step 1: Update and Upgrade Termux Packages
 First, update and upgrade the Termux packages to ensure that you have the latest package lists:
@@ -14,11 +13,11 @@ pkg update && pkg upgrade
 ```
 
 ## Step 2: Install C Compiler
-To install the C compiler (GCC) in Termux, run the following command:
+To install the C compiler (Clang) in Termux, run the following command:
 ```sh
 pkg install clang
 ```
-This command will install the GCC compiler along with the necessary dependencies.
+This command will install Clang along with the necessary dependencies.
 
 ## Step 3: Verify C Compiler Installation
 After the installation is complete, you can verify that the C compiler is installed correctly by checking the version:
