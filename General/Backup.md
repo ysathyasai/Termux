@@ -1,30 +1,7 @@
-# Termux Backup Guide
+# Termux backup and restore
 
-## Data Backup
-```sh
-# Backup home directory
-tar -zcf ~/storage/downloads/termux-backup.tar.gz -C /data/data/com.termux/files ./home
+- [Create and verify a home backup](Backup/backup_guide.md) before uninstalling or changing APK sources.
+- [Restore to a staging directory](Backup/restore_guide.md) so you can review files before replacing anything.
+- [Keep an encrypted copy off-device](Backup/cloud_sync.md) if you want protection against phone loss or reset.
 
-# Backup packages list
-pkg list-installed > ~/storage/downloads/pkg-list.txt
-```
-
-## Package Backup
-```sh
-# Create backup script
-cat > ~/backup-pkg.sh << 'EOF'
-#!/data/data/com.termux/files/usr/bin/bash
-pkg list-installed | cut -d "/" -f 1 > ~/storage/downloads/pkglist.txt
-EOF
-
-chmod +x ~/backup-pkg.sh
-```
-
-## Restore Instructions
-```sh
-# Restore home directory
-tar -zxf ~/storage/downloads/termux-backup.tar.gz -C /data/data/com.termux/files
-
-# Restore packages
-cat ~/storage/downloads/pkglist.txt | xargs pkg install
-```
+These steps cover private home files and a list of manually requested packages, not full app data, Android shared storage, or installed binaries. Back up shared files separately. For full environment migration, start with [upstream backup documentation](https://wiki.termux.dev/wiki/Backing_up_Termux).

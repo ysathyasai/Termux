@@ -1,249 +1,54 @@
-# Git Setup and Usage in Termux
+# Basic setup for Termux
 
-This guide will help you set up and use **Git** in Termux for version control, repository management, and collaboration. Whether you're working on personal projects or contributing to open-source repositories, Git is an essential tool for developers.
+These steps target the upstream Termux app on **Android 7 or later** with its standard package repositories. You do not need root.
 
----
+## Installation
 
-## Table of Contents
+- **F-Droid:** Use the [official F-Droid package](https://f-droid.org/packages/com.termux/).
+- **Upstream GitHub:** Use the [official Termux releases](https://github.com/termux/termux-app/releases) and follow the [upstream APK selection instructions](https://github.com/termux/termux-app#github). Do not install repackaged GitHub builds from other sites.
+- **Google Play:** The [separate Play build](https://github.com/termux-play-store) supports Android 11 and later and differs from mainline builds. Use its own documentation when commands or add-ons behave differently.
 
-1. [Prerequisites](#prerequisites)
-2. [Installing Git](#installing-git)
-3. [Configuring Git](#configuring-git)
-4. [Basic Git Workflow](#basic-git-workflow)
-   - [Initializing a Repository](#initializing-a-repository)
-   - [Cloning a Repository](#cloning-a-repository)
-   - [Staging Changes](#staging-changes)
-   - [Committing Changes](#committing-changes)
-   - [Pushing to Remote](#pushing-to-remote)
-5. [Advanced Features](#advanced-features)
-   - [SSH Key Setup](#ssh-key-setup)
-   - [Branch Management](#branch-management)
-6. [Troubleshooting](#troubleshooting)
-7. [Repository Information](#repository-information)
+Keep Termux and its add-ons on the **same source**. When changing sources, [back up and verify your files](Backup/backup_guide.md) off-device before following [upstream migration guidance](https://github.com/termux/termux-app#installation). Uninstalling the app removes its private data.
 
----
+## First launch and package update
 
-## Prerequisites
+Open Termux and wait for the first-launch setup to complete. Then run these commands **inside Termux**, not in an Android settings screen or a desktop shell:
 
-Before proceeding, ensure the following:
-
-1. **Termux Installed**: Download and install Termux from the official source (F-Droid or GitHub).
-2. **Internet Connection**: Ensure your device has an active internet connection.
-3. **Storage Permissions**: Grant storage permissions to Termux if required:
-   ```bash
-   termux-setup-storage
-   ```
-
----
-
-## Installing Git
-
-Install Git using the Termux package manager:
-
-```bash
-pkg update && pkg upgrade -y
-pkg install git -y
+```sh
+pkg update && pkg upgrade
+termux-info
 ```
 
-Verify the installation:
+Read upgrade prompts before accepting. If the repository is unreachable, [check the mirror](PackageManagement.md#recover-from-a-broken-mirror) before trying unrelated fixes. If a tool is missing, install it by name:
 
-```bash
+```sh
+pkg install git nano
 git --version
 ```
 
----
+## Create a private workspace
 
-## Configuring Git
-
-Set up your Git identity (username and email). These details will be associated with your commits.
-
-```bash
-git config --global user.name "Your Name"
-git config --global user.email "your.email@example.com"
+```sh
+mkdir -p "$HOME/projects"
+cd "$HOME/projects"
+printf '%s\n' 'Termux is ready.'
 ```
 
-Check your configuration:
+The app's private `$HOME` supports the permissions and symlinks Git checkouts and development tools expect. To save a local copy of these guides, run `git clone https://github.com/ysathyasai/Termux.git` from your workspace. To configure Git commits or GitHub authentication, see the [Git guide](../Cool%20Stuff/Git.md).
 
-```bash
-git config --list
+## Optional: Android shared storage
+
+Skip this step unless Termux needs access to your Downloads, photos, or other shared files:
+
+```sh
+termux-setup-storage
+ls -l "$HOME/storage"
 ```
 
----
+Approve the Android permission prompt if shown. The folders under `$HOME/storage` are links to storage Android exposes to Termux. Keep Git clones, scripts, virtual environments, and keys in your private home. Copy only the files you want to share out to Downloads. A permission change does not turn shared storage into a normal Unix filesystem. See the [upstream storage and execution notes](https://github.com/termux/termux-packages/wiki/Termux-execution-environment).
 
-## Basic Git Workflow
+## Next steps
 
-### Initializing a Repository
-
-Create a new Git repository in your current directory:
-
-```bash
-git init
-```
-
-This creates a `.git` folder to track changes.
-
----
-
-### Cloning a Repository
-
-Clone the repository from your provided URL:
-
-```bash
-git clone https://github.com/ysathyasai/Termux.git
-```
-
-For SSH-based cloning (requires SSH key setup):
-
-```bash
-git clone git@github.com:ysathyasai/Termux.git
-```
-
----
-
-### Staging Changes
-
-Stage files for the next commit:
-
-```bash
-git add <file_name>
-```
-
-To stage all changes:
-
-```bash
-git add .
-```
-
----
-
-### Committing Changes
-
-Commit staged changes with a descriptive message:
-
-```bash
-git commit -m "Your commit message"
-```
-
----
-
-### Pushing to Remote
-
-Push your local commits to the remote repository:
-
-```bash
-git push origin <branch_name>
-```
-
-For example, to push to the `main` branch:
-
-```bash
-git push origin main
-```
-
----
-
-## Advanced Features
-
-### SSH Key Setup
-
-To avoid entering your username and password every time you interact with a remote repository, set up an SSH key.
-
-1. Generate an SSH key:
-   ```bash
-   ssh-keygen -t rsa -b 4096 -C "your.email@example.com"
-   ```
-   Press Enter to accept default paths and optionally set a passphrase.
-
-2. Copy the public key to your clipboard:
-   ```bash
-   cat ~/.ssh/id_rsa.pub
-   ```
-
-3. Add the key to your GitHub account under **Settings > SSH Keys**.
-
-4. Test the connection:
-   ```bash
-   ssh -T git@github.com
-   ```
-
----
-
-### Branch Management
-
-#### Create a New Branch
-```bash
-git branch <branch_name>
-```
-
-#### Switch to a Branch
-```bash
-git checkout <branch_name>
-```
-
-#### Create and Switch to a Branch in One Step
-```bash
-git checkout -b <branch_name>
-```
-
-#### Merge a Branch
-Switch to the target branch and merge:
-```bash
-git checkout main
-git merge <branch_name>
-```
-
-#### Delete a Branch
-```bash
-git branch -d <branch_name>
-```
-
----
-
-## Troubleshooting
-
-### Permission Denied Errors (SSH)
-
-- Ensure your SSH key is added to the SSH agent:
-  ```bash
-  eval "$(ssh-agent -s)"
-  ssh-add ~/.ssh/id_rsa
-  ```
-
-- Verify the correct permissions for your `.ssh` directory:
-  ```bash
-  chmod 700 ~/.ssh
-  chmod 600 ~/.ssh/id_rsa
-  chmod 644 ~/.ssh/id_rsa.pub
-  ```
-
-### Git Command Not Found
-
-- Reinstall Git:
-  ```bash
-  pkg install git -y
-  ```
-
-### Authentication Failed
-
-- If using HTTPS, ensure your credentials are correct.
-- For SSH, regenerate and re-add your SSH key if necessary.
-
----
-
-## Repository Information
-
-This guide is part of the **Termux Tools Repository**, available at:
-
-```bash
-git clone https://github.com/ysathyasai/Termux.git
-```
-
-The repository is licensed under the **Apache 2.0 License**. Feel free to use, modify, and distribute the content as long as you include the original license notice.
-
----
-
-## Conclusion
-
-By following this guide, you should now have Git fully configured and ready to use in Termux. Use it to manage your projects, collaborate with others, and streamline your development workflow.
-
-Happy coding! 🚀
+- [Package management](PackageManagement.md) for installing and removing tools.
+- [Termux:API](termux_api/setup_termux_api.md) for optional device integrations.
+- [Troubleshooting](troubleshooting.md) for install, permission, and package errors.
