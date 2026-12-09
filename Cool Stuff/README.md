@@ -10,6 +10,7 @@ This repository contains guides and tools to supercharge your Termux experience 
 Cool Stuff/
 ├── Automation/              # Automate repetitive tasks
 │   ├── cron_jobs.md
+│   ├── startup_scripts.md
 │   ├── task_scheduler.md
 │   └── automation_examples/
 │       ├── auto_backup.md
@@ -50,6 +51,7 @@ Cool Stuff/
   Schedule recurring tasks using cron (e.g., daily backups).
 - **[task_scheduler.md](Automation/task_scheduler.md)**  
   Use `at` and `batch` for one-time or queued task execution.
+- **[startup_scripts.md](Automation/startup_scripts.md)**: Keep personal shortcuts in interactive Bash startup files.
 
 #### Ready-to-Use Automation Examples
 - **[auto_backup.md](Automation/automation_examples/auto_backup.md)**  
