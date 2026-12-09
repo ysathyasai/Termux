@@ -1,271 +1,113 @@
 # Go Programming Guide for Termux
 
-This guide explains how to set up and use the Go programming language in Termux. Go is a statically typed, compiled language designed for simplicity and efficiency, making it ideal for building web servers, CLI tools, and more. By following this guide, you can write, compile, and run Go programs directly on your Android device.
-
----
+Install Go through Termux, then create, run, and test a small module. The example uses only the Go standard library, so it needs no module downloads after installation.
 
 ## Table of Contents
 
-1. [Overview](#overview)
-2. [Prerequisites](#prerequisites)
-3. [Installation](#installation)
-   - [Step 1: Update Termux Packages](#step-1-update-termux-packages)
-   - [Step 2: Install Go](#step-2-install-go)
-   - [Step 3: Configure Environment Variables](#step-3-configure-environment-variables)
-4. [Development Tools](#development-tools)
-5. [Project Structure](#project-structure)
-6. [Writing and Running Go Programs](#writing-and-running-go-programs)
-7. [Example Programs](#example-programs)
-8. [Troubleshooting](#troubleshooting)
-9. [Conclusion](#conclusion)
-
----
-
-## Overview
-
-Go (Golang) is a modern programming language developed by Google. It is known for its simplicity, performance, and built-in concurrency support. In this guide, we'll set up Go in Termux, configure the environment, create projects, and explore common tools and workflows.
-
----
-
-## Prerequisites
-
-Before proceeding, ensure the following:
-
-- **Termux App**: Latest version installed from the Play Store or F-Droid.
-- **Storage Permission**: Granted to Termux (`termux-setup-storage`).
-- **Internet Connection**: A stable internet connection is required for downloading packages and tools.
-- **Device Storage**: Ensure sufficient free storage space (at least 500 MB recommended).
-
----
+- [Installation](#installation)
+- [Project setup](#project-setup)
+- [Writing and running Go programs](#writing-and-running-go-programs)
+- [Testing and building](#testing-and-building)
+- [Troubleshooting](#troubleshooting)
 
 ## Installation
 
-### Step 1: Update Termux Packages
-Ensure all Termux packages are up to date:
+In native Termux, install the [Termux Go package](https://github.com/termux/termux-packages/tree/master/packages/golang):
+
 ```bash
-pkg update && pkg upgrade
+pkg update && pkg install golang && go version
 ```
 
-### Step 2: Install Go
-Install Go using the Termux package manager:
+Run `go version` after the installation succeeds. This walkthrough keeps all source files and binaries in Termux's private home directory; it doesn't need Android shared-storage permission.
+
+## Project setup
+
+Run this once from your Termux shell. Choose an unused directory name if you already have a project at this path.
+
 ```bash
-pkg install golang
+mkdir -p "$HOME/projects" &&
+  mkdir "$HOME/projects/go-hello" &&
+  cd "$HOME/projects/go-hello" &&
+  go mod init example.com/go-hello
 ```
 
-Verify the installation:
-```bash
-go version
-```
-You should see the installed version of Go (e.g., `go1.x.x`).
+The directory is intentionally outside `$HOME/go/src`. A Go module is identified by its `go.mod` file, not by its location in `GOPATH`. The example module path is a local identifier here; `go mod init` does not register a domain. No `.bashrc` edits or `GOPATH` overrides are needed.
 
-### Step 3: Configure Environment Variables
-Set up the `GOPATH` and update the `PATH` variable for Go development:
-```bash
-echo 'export GOPATH=$HOME/go' >> ~/.bashrc
-echo 'export PATH=$PATH:$GOPATH/bin' >> ~/.bashrc
-source ~/.bashrc
-```
+When you return to the project later, just run `cd "$HOME/projects/go-hello"`. Don't initialize it again.
 
-- **Explanation**:
-  - `GOPATH`: The workspace directory for Go projects.
-  - `PATH`: Ensures Go binaries are accessible globally.
+## Writing and running Go programs
 
-Verify the configuration:
-```bash
-echo $GOPATH
-```
+Create `main.go` in the module root:
 
----
-
-## Development Tools
-
-Install essential Go tools for development:
-```bash
-go install golang.org/x/tools/gopls@latest
-go install golang.org/x/lint/golint@latest
-```
-
-- **Explanation**:
-  - `gopls`: Language server for Go, used by editors like VS Code.
-  - `golint`: Linter for Go code to enforce style guidelines.
-
----
-
-## Project Structure
-
-A typical Go project follows this structure:
-```
-project/
-├── cmd/
-│   └── main.go       # Entry point for the application
-├── pkg/
-│   └── lib.go        # Reusable library code
-└── go.mod            # Module definition file
-```
-
-### Creating a New Project
-1. Create a new directory for your project:
-   ```bash
-   mkdir -p ~/go/src/myproject
-   cd ~/go/src/myproject
-   ```
-
-2. Initialize a Go module:
-   ```bash
-   go mod init myproject
-   ```
-
-3. Add files to the `cmd` and `pkg` directories as needed.
-
----
-
-## Writing and Running Go Programs
-
-### Creating a Simple Go Program
-1. Create a `main.go` file:
-   ```bash
-   nano ~/go/src/myproject/cmd/main.go
-   ```
-
-2. Add the following code:
-   ```go
-   package main
-
-   import "fmt"
-
-   func main() {
-       fmt.Println("Hello, Go!")
-   }
-   ```
-
-3. Run the program:
-   ```bash
-   go run ~/go/src/myproject/cmd/main.go
-   ```
-
-Output:
-```
-Hello, Go!
-```
-
-### Building an Executable
-Compile the program into an executable binary:
-```bash
-go build -o myapp ~/go/src/myproject/cmd/main.go
-```
-
-Run the binary:
-```bash
-./myapp
-```
-
-Output:
-```
-Hello, Go!
-```
-
----
-
-## Example Programs
-
-### 1. HTTP Server
-Create a simple HTTP server:
 ```go
 package main
 
 import (
-    "fmt"
-    "net/http"
+	"fmt"
+	"strings"
 )
 
-func handler(w http.ResponseWriter, r *http.Request) {
-    fmt.Fprintf(w, "Hello, Web!")
+func greeting(name string) string {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		name = "Go"
+	}
+	return "Hello, " + name + "!"
 }
 
 func main() {
-    http.HandleFunc("/", handler)
-    fmt.Println("Server running on http://localhost:8080")
-    http.ListenAndServe(":8080", nil)
+	fmt.Println(greeting(""))
 }
 ```
 
-Run the server:
+Run the current package from the project directory:
+
 ```bash
-go run server.go
+go run .
 ```
 
-Access the server in your browser or via `curl`:
-```bash
-curl http://localhost:8080
-```
+Expected output: `Hello, Go!`
 
-Output:
-```
-Hello, Web!
-```
+## Testing and building
 
-### 2. Fibonacci Function
-Calculate Fibonacci numbers:
+Create `main_test.go` next to `main.go`:
+
 ```go
 package main
 
-import "fmt"
+import "testing"
 
-func fibonacci(n int) int {
-    if n <= 1 {
-        return n
-    }
-    return fibonacci(n-1) + fibonacci(n-2)
-}
-
-func main() {
-    fmt.Println("Fibonacci of 10:", fibonacci(10))
+func TestGreeting(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		want string
+	}{
+		{"", "Hello, Go!"},
+		{"   ", "Hello, Go!"},
+		{" Ada ", "Hello, Ada!"},
+	} {
+		if got := greeting(tc.name); got != tc.want {
+			t.Errorf("greeting(%q) = %q; want %q", tc.name, got, tc.want)
+		}
+	}
 }
 ```
 
-Run the program:
+Format the code, run the tests and static checks, then build and run the executable:
+
 ```bash
-go run fibonacci.go
+go fmt ./... &&
+  go test ./... &&
+  go vet ./... &&
+  go build -o ./go-hello . &&
+  ./go-hello
 ```
 
-Output:
-```
-Fibonacci of 10: 55
-```
-
----
+The final command should again print `Hello, Go!`. The resulting binary is built for the environment you ran the commands in. For another standalone program, create another module or use a separate subdirectory; two files declaring `func main()` cannot belong to the same package.
 
 ## Troubleshooting
 
-### 1. Build Errors
-- **Cause**: Missing build tools or dependencies.
-- **Solution**:
-  Install build essentials:
-  ```bash
-  pkg install build-essential
-  ```
-
-### 2. Module Issues
-- **Cause**: Module mode not enabled.
-- **Solution**:
-  Enable Go modules globally:
-  ```bash
-  go env -w GO111MODULE=on
-  ```
-
-### 3. Slow Performance
-- **Cause**: Limited resources on the Android device.
-- **Solution**:
-  Close unnecessary apps to free up memory.
-  Use lightweight scripts for testing.
-
-### 4. Missing Tools
-- **Cause**: Development tools not installed.
-- **Solution**:
-  Install missing tools using `go install`.
-
----
-
-## Conclusion
-
-By following this guide, you can set up and use Go in Termux to write, compile, and run programs. Whether you're building web servers, CLI tools, or experimenting with algorithms, Go provides a robust and efficient environment. Combine it with development tools like `gopls` and `golint` for a seamless coding experience. Enjoy exploring the power of Go on your Android device!
+- **`go: command not found`**: Check that `pkg install golang` succeeded in native Termux. A PRoot distro has its own Go package and commands.
+- **Go can't find `go.mod`**: Change to the project directory or check `go env GOMOD`. Don't enable module mode globally to fix a missing project file.
+- **A standalone Go tool isn't on `PATH`**: Check `go env GOBIN GOPATH`. Installed tools go into `GOBIN` if set, or normally into the first `GOPATH` entry's `bin` directory. No external tools are needed for the walkthrough.
+- **Next steps**: Try the official [Go module tutorial](https://go.dev/doc/tutorial/create-module) or [Go HTTP examples](https://pkg.go.dev/net/http#pkg-examples).
