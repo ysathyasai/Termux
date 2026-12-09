@@ -1,193 +1,80 @@
 # Cron Jobs Guide for Termux
 
-This guide explains how to set up and manage cron jobs in Termux to automate tasks such as backups, updates, cleanups, and more. Cron is a time-based job scheduler that allows you to run scripts or commands at regular intervals without manual intervention.
-
----
+Use Cronie for recurring shell commands in native Termux. For a single delayed command, see the [one-time scheduler guide](task_scheduler.md).
 
 ## Table of Contents
 
-1. [Overview](#overview)
-2. [Prerequisites](#prerequisites)
-3. [Installing Cron](#installing-cron)
-4. [Understanding Cron Syntax](#understanding-cron-syntax)
-5. [Creating Cron Jobs](#creating-cron-jobs)
-6. [Managing Cron Jobs](#managing-cron-jobs)
-7. [Example Cron Jobs](#example-cron-jobs)
-8. [Troubleshooting](#troubleshooting)
+- [Installing cron](#installing-cron)
+- [Understanding cron syntax](#understanding-cron-syntax)
+- [Creating cron jobs](#creating-cron-jobs)
+- [Managing cron jobs](#managing-cron-jobs)
+- [Troubleshooting](#troubleshooting)
 
----
+## Installing cron
 
-## Overview
-
-Cron is a powerful tool for automating repetitive tasks in Termux. By scheduling scripts or commands with cron, you can ensure that important tasks (e.g., backups, updates, cleanups) are performed regularly without requiring manual execution.
-
-This guide covers:
-- Installing and configuring cron in Termux.
-- Understanding cron syntax.
-- Creating, managing, and troubleshooting cron jobs.
-
----
-
-## Prerequisites
-
-Before setting up cron jobs, ensure the following:
-
-- **Termux App**: Installed on your Android device.
-- **Package Manager**: Ensure `pkg` is available (pre-installed with Termux).
-- **Scripts or Commands**: Have the scripts or commands you want to automate ready.
-
----
-
-## Installing Cron
-
-To use cron in Termux, you need to install the `cronie` package:
+Install Cronie and the [Termux service manager](https://github.com/termux/termux-services):
 
 ```bash
-pkg install cronie
+pkg install termux-services cronie
 ```
 
-After installation, start the cron service:
+After installation, close and reopen the Termux shell so the service manager starts. Use the `crond` service provided by the [Termux Cronie package](https://github.com/termux/termux-packages/blob/master/packages/cronie/build.sh):
 
 ```bash
-crond
+sv up crond
+sv status crond
 ```
 
-The cron service will now run in the background, ready to execute scheduled jobs.
+If you want the service to start automatically whenever the Termux service manager starts, use `sv-enable crond` instead of relying on a manual start. That is not an Android boot or uptime guarantee. Use the service manager rather than launching a second copy of `crond`.
 
----
+## Understanding cron syntax
 
-## Understanding Cron Syntax
+Each job line in your personal crontab has five time fields followed by a shell command:
 
-Cron jobs are defined using a specific syntax. Each line in the crontab file represents a job and follows this format:
-
-```
-* * * * * command_to_execute
-| | | | |
-| | | | +--- Day of the week (0-7) (Sunday is 0 or 7)
-| | | +----- Month (1-12)
-| | +------- Day of the month (1-31)
-| +--------- Hour (0-23)
-+----------- Minute (0-59)
+```text
+minute hour day-of-month month day-of-week command
 ```
 
-### Common Examples
+| Schedule | Time fields |
+| --- | --- |
+| Every minute (for the test below) | `* * * * *` |
+| Every day at 2 AM | `0 2 * * *` |
+| Mondays at 8 PM | `0 20 * * 1` |
+| First day of every month | `0 0 1 * *` |
 
-| Schedule                     | Cron Syntax          |
-|------------------------------|----------------------|
-| Every day at 2 AM            | `0 2 * * *`         |
-| Every Monday at 8 PM         | `0 20 * * 1`        |
-| Every 5 minutes              | `*/5 * * * *`       |
-| First day of every month     | `0 0 1 * *`         |
+If you restrict both day-of-month and day-of-week, Cronie runs the job when **either** matches. Keep a literal percent sign out of the command field unless escaped; putting date-format strings inside a script avoids Cronie's special handling of `%`. See the [Cronie crontab format reference](https://github.com/cronie-crond/cronie/blob/master/man/crontab.5).
 
----
+## Creating cron jobs
 
-## Creating Cron Jobs
+Start with a harmless job that appends a UTC timestamp to a log in your private Termux home. Check that `date -u` works by itself in your shell, then open your crontab:
 
-To create a cron job, follow these steps:
-
-1. Open the crontab editor:
-   ```bash
-   crontab -e
-   ```
-
-2. Add a new cron job in the editor. For example, to run a backup script daily at 2 AM:
-   ```bash
-   0 2 * * * ~/.scripts/backup.sh >> ~/.scripts/backup.log 2>&1
-   ```
-
-3. Save and exit the editor (`Ctrl+O`, then `Enter` to save, and `Ctrl+X` to exit).
-
-4. Verify the cron jobs:
-   ```bash
-   crontab -l
-   ```
-
----
-
-## Managing Cron Jobs
-
-### Viewing Existing Cron Jobs
-To view all existing cron jobs:
-```bash
-crontab -l
-```
-
-### Editing Cron Jobs
-To edit existing cron jobs:
 ```bash
 crontab -e
 ```
 
-### Removing All Cron Jobs
-To remove all cron jobs:
-```bash
-crontab -r
+Keep all other lines. Add the following as **one line in the editor**, not as a shell command. If you already use this log name, pick a distinct name in this line and the log command below. Leave a newline after the last crontab line.
+
+```cron
+* * * * * date -u >> "$HOME/.termux-cron-demo.log" 2>&1
 ```
 
----
+Save and exit. The following commands check two different things:
 
-## Example Cron Jobs
-
-Here are some practical examples of cron jobs for Termux:
-
-### 1. Daily Backup at 2 AM
-Runs a backup script daily at 2 AM:
 ```bash
-0 2 * * * ~/.scripts/backup.sh >> ~/.scripts/backup.log 2>&1
+crontab -l
+tail -n 5 "$HOME/.termux-cron-demo.log"
 ```
 
-### 2. Weekly Cleanup on Sundays
-Runs a cleanup script every Sunday at midnight:
-```bash
-0 0 * * 0 ~/.scripts/cleanup.sh >> ~/.scripts/cleanup.log 2>&1
-```
+The first command should show the new entry. Keep Termux open and run the second after the next minute boundary. Look for a **new timestamp** from this test: a saved entry, a running service, or an old log line alone does not prove that the job ran.
 
-### 3. Hourly System Update
-Updates packages every hour:
-```bash
-0 * * * * pkg update -y && pkg upgrade -y >> ~/.scripts/update.log 2>&1
-```
+## Managing cron jobs
 
-### 4. Every 5 Minutes Notification
-Displays a notification every 5 minutes (requires Termux:API):
-```bash
-*/5 * * * * termux-notification -t "Reminder" -c "This is a test notification"
-```
+Once the test works, use `crontab -e` again and delete only the line containing `.termux-cron-demo.log`. Save and run `crontab -l` to confirm that the demo is gone and your other entries remain. Avoid `crontab -r` for this: it removes the whole personal crontab. Editing your table does not delete logs or stop a job already running.
 
----
+For a real job, first run your command manually. Use a quoted private path like `"$HOME/.scripts/my-task.sh"` for an executable script with a valid shebang, and use absolute tool paths inside the script if it needs commands from outside the default Termux PATH. Give the job its own log and retain only as much output as you need. Don't schedule unattended upgrades or cleanups just to test cron.
 
 ## Troubleshooting
 
-If your cron jobs are not running as expected, check the following:
-
-1. **Cron Service Status**:
-   Ensure the cron service is running:
-   ```bash
-   ps | grep crond
-   ```
-   If it's not running, start it:
-   ```bash
-   crond
-   ```
-
-2. **Script Permissions**:
-   Ensure the scripts you are scheduling are executable:
-   ```bash
-   chmod +x ~/.scripts/your_script.sh
-   ```
-
-3. **Logs**:
-   Check the logs for errors. Redirect output to a log file when scheduling jobs:
-   ```bash
-   >> ~/.scripts/logfile.log 2>&1
-   ```
-
-4. **Path Issues**:
-   Use absolute paths for scripts and commands in cron jobs. Avoid relying on environment variables like `$HOME`.
-
-5. **Crontab Syntax**:
-   Double-check the cron syntax for errors. Use online tools like [crontab.guru](https://crontab.guru/) to validate your schedule.
-
----
-
-By following this guide, you can effectively set up and manage cron jobs in Termux to automate tasks and streamline your workflow.
+- **The service isn't running:** Reopen the shell after installing `termux-services`, then use `sv status crond`. If present, inspect `"$PREFIX/var/log/sv/crond/current"` for service errors.
+- **The entry is listed but nothing ran:** Check the time fields, wait for a matching minute, and inspect the job output file. Check the command and whether its log directory exists and is writable. Cron does not load your interactive aliases or Bash startup profile for you.
+- **It works with Termux open but misses runs in the background:** Android can suspend or stop Termux. Test on your device before relying on the schedule. Don't use it for alarms, critical backups, or strict deadlines.
