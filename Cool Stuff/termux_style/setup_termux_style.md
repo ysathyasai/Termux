@@ -80,26 +80,7 @@ For more themes, refer to the `Themes` folder in your repository.
 
 ## Changing Fonts
 
-### Step 1: Download a Font
-Download a custom font using `curl`. For example, to download JetBrains Mono Nerd Font:
-```bash
-curl -fLo ~/.termux/font.ttf https://github.com/ryanoasis/nerd-fonts/raw/master/patched-fonts/JetBrainsMono/Ligatures/Regular/JetBrainsMonoNerdFont-Regular.ttf
-```
-
-### Step 2: Apply the Font
-Reload Termux settings to apply the new font:
-```bash
-termux-reload-settings
-```
-
-### Step 3: Reset to Default Font
-To reset to the default font, delete the custom font file:
-```bash
-rm ~/.termux/font.ttf
-termux-reload-settings
-```
-
-For more font options, refer to the `custom_fonts.md` file in your repository.
+Use the [custom font guide](custom_fonts.md) to validate a downloaded font before replacing the current one, retain a backup, and reload settings.
 
 ---
 
