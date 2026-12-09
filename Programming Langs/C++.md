@@ -1,141 +1,83 @@
-# C++ Installation and Usage Guide for Termux
+# C++ on Termux
 
-## Introduction
-This guide provides detailed steps on how to install and use C++ in Termux. Termux is a terminal emulator and Linux environment app for Android. It allows you to run a full-fledged Linux environment on your Android device.
+Use Clang to compile C++ in a normal [Termux session](../General/BasicSetup.md). You don't need Android root or shared-storage access. Keep the project under Termux's private home directory so the compiled executable can run.
 
-## Prerequisites
-Before you begin, ensure that you have Termux installed on your Android device. You can download it from the [Google Play Store](https://play.google.com/store/apps/details?id=com.termux) or [F-Droid](https://f-droid.org/en/packages/com.termux/).
-Or else go with this [guide](https://github.com/ysathyasai/Termux/blob/main/Guide.md).
+## Install the C++ compiler
 
-## Step 1: Update and Upgrade Termux Packages
-First, update and upgrade the Termux packages to ensure that you have the latest package lists:
 ```sh
-pkg update && pkg upgrade
-```
-
-## Step 2: Install C++ Compiler
-To install the C++ compiler (G++) in Termux, run the following command:
-```sh
+pkg update
 pkg install clang
-```
-This command will install the G++ compiler along with the necessary dependencies.
-
-## Step 3: Verify C++ Compiler Installation
-After the installation is complete, you can verify that the C++ compiler is installed correctly by checking the version:
-```sh
-g++ --version
-```
-You should see the installed C++ compiler version displayed.
-
-## Step 4: Using C++ in Termux
-You can now start using C++ in Termux. To create a simple C++ program, follow these steps:
-
-## Step 5: Creating and Running C++ Programs
-To create a C++ program, you can use any text editor available in Termux. We will use the Micro text editor for this guide.
-
-## Step 6: Install Micro Text Editor
-Micro is a modern and easy-to-use terminal-based text editor. Install it with:
-```sh
-pkg install micro
+clang++ --version
+mkdir -p "$HOME/projects/cpp-add"
+cd "$HOME/projects/cpp-add"
 ```
 
-## Step 7: Creating a C++ Program with Micro
-To create a program called `hello.cpp` using Micro, run:
-```sh
-micro hello.cpp
-```
-In the Micro editor, write your C++ code. For example:
+`clang++` is the C++ driver for Clang. Termux's [LLVM package recipe](https://github.com/termux/termux-packages/blob/master/packages/libllvm/build.sh) also provides a `g++` alias for Clang; that name does not make it GNU GCC. Use `clang++` explicitly in the examples below.
+
+## Build and run a small C++17 project
+
+Create the following three files in the project directory with your editor. The program reads two integers and prints their sum, like a small programming-judge exercise.
+
+### `add.hpp`
+
 ```cpp
-#include <iostream>
+#pragma once
+long long add(int a, int b);
+```
 
-int main() {
-    std::cout << "Hello, Termux!" << std::endl;
-    return 0;
+### `add.cpp`
+
+```cpp
+#include "add.hpp"
+
+long long add(int a, int b) {
+    return static_cast<long long>(a) + b;
 }
 ```
-Save the file by pressing `Ctrl + S` and exit the editor by pressing `Ctrl + Q`. To compile the program, use the following command:
-```sh
-g++ hello.cpp -o hello
-```
-To run the compiled program, use:
-```sh
-./hello
-```
-You should see the output `Hello, Termux!` displayed.
 
-## Step 8: Compiling with Debugging Symbols
-To enable debugging for your program, compile it with the `-g` flag:
-```sh
-g++ -g hello.cpp -o hello
-```
-This allows you to debug it using a debugger like `gdb`.
+### `main.cpp`
 
-## Step 9: Installing and Using GDB for Debugging
-GDB (GNU Debugger) can be installed in Termux for debugging purposes:
-```sh
-pkg install gdb
-```
-Run the debugger on your compiled program:
-```sh
-gdb hello
+```cpp
+#include <iostream>
+#include "add.hpp"
+
+int main() {
+    int a, b;
+    if (!(std::cin >> a >> b)) {
+        std::cerr << "Expected two integers.\n";
+        return 1;
+    }
+    std::cout << add(a, b) << '\n';
+}
 ```
 
-## Step 10: Optimizing Compilation
-For better performance, compile with optimizations using the `-O2` flag:
-```sh
-g++ -O2 hello.cpp -o hello
-```
-
-## Conclusion
-You have successfully installed and used C++ in Termux. This guide covered the basic steps to get you started. For more advanced usage and features, refer to the official C++ documentation.
-
-Happy coding!
-## Step 11: Handling Multiple Source Files
-
-If your project has multiple C files, you can compile them together:
+Save `8 -3` in a file named `input.txt`. Then compile and run:
 
 ```sh
-clang file1.c file2.c -o output
+clang++ -std=c++17 -Wall -Wextra -pedantic main.cpp add.cpp -o add
+./add < input.txt
 ```
 
-Or, compile separately and link later:
+The result is `5`. Include both `.cpp` files in the compile command; compiling only `main.cpp` leaves the `add` function undefined at link time. Use `-g` when you need debug symbols, or add `-O2` for an optimized build.
 
-```sh
-clang -c file1.c -o file1.o  
-clang -c file2.c -o file2.o  
-clang file1.o file2.o -o output
-```
+## Make the build repeatable
 
-## Step 12: Using Makefile for Project Automation
+Install `make` with `pkg install make` if you don't already have it. Save this file next to the source. Indent the recipe line with a real tab.
 
-For larger projects, use a `Makefile` to automate compilation. Create a `Makefile` and add:
+### `Makefile`
 
 ```makefile
-all: hello  
+CXX := clang++
+CXXFLAGS := -std=c++17 -Wall -Wextra -pedantic
 
-hello: hello.c  
-	clang hello.c -o hello  
-
-clean:  
-	rm -f hello
+add: main.cpp add.cpp add.hpp
+	$(CXX) $(CXXFLAGS) main.cpp add.cpp -o $@
 ```
 
-Run `make` to compile and `make clean` to remove the executable.
+Run `make`, then `./add < input.txt`. The build runs again when either source file or the shared header changes. You can also run `make -B` to force a rebuild after changing the compiler flags.
 
-## Step 13: Running C Code Interactively
+## Troubleshooting
 
-You can use an interactive C interpreter (`tcc`) to test snippets without compiling:
-
-```sh
-pkg install tcc  
-tcc -run hello.c
-```
-
-This allows you to execute C programs without compiling them separately.
-
-## Conclusion
-
-You have successfully installed and used C++ in Termux. This guide covered the basic steps to get you started. For more advanced usage and features, refer to the official C documentation.
-
-Happy coding!
-
+- **`clang++: command not found`:** Install `clang` in the same shell where you plan to build. A PRoot guest has its own package manager. See [package management](../General/PackageManagement.md).
+- **`Permission denied` when running the binary:** If you built under Android shared storage, move the source to a private project directory under `$HOME` and rebuild there.
+- **`undefined reference`:** Confirm that the relevant `.cpp` files are part of the same link command. A declaration in a header does not link its implementation on its own.
