@@ -85,8 +85,8 @@ Install and configure Neovim for efficient coding. Learn how to add plugins, the
 ### 4. [setup_tmux.md](Dev_Environment/setup_tmux.md)
 Set up Tmux for terminal multiplexing. Use Tmux to manage multiple terminal sessions, split windows, and automate workflows.
 
-### 5. [setup_vscode.md](Dev_Environment/setup_vscode.md)
-Integrate Visual Studio Code with Termux for a modern development experience. Use the Remote - SSH extension to connect to Termux from VS Code.
+### 5. [Browser-based VS Code with code-server](Dev_Environment/setup_vscode.md)
+Code in your phone’s browser using the Termux code-server package and a password-protected local connection.
 
 ---
 
