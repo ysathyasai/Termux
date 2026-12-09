@@ -1,4 +1,9 @@
-"""Check relative Markdown file links and root-level heading fragments."""
+"""Check relative inline links and supported Markdown heading fragments.
+
+Recognizes ordinary ATX headings for cross-file links and root navigation.
+This is not a full GFM parser: keep these links on simple Markdown headings,
+not raw HTML anchors, setext headings or generated page fragments.
+"""
 import re
 import sys
 from pathlib import Path
@@ -44,6 +49,7 @@ def anchors(path):
 def main():
     docs = sorted(p for p in ROOT.rglob("*.md") if ".git" not in p.relative_to(ROOT).parts)
     problems = []
+    headings_by_target = {}
     for doc in docs:
         for number, line in prose(doc):
             for match in LINK.finditer(line):
@@ -55,11 +61,14 @@ def main():
                 target = (doc.parent / rel).resolve() if rel else doc
                 if not target.is_relative_to(ROOT) or not target.exists():
                     problems.append(f"{doc.relative_to(ROOT)}:{number}: missing relative path {dest}")
-                # Only root navigation fragments are checked: this lightweight
-                # checker is not a full GitHub Flavored Markdown parser.
-                elif not rel and doc.name in {"README.md", "Guide.md"} and doc.parent == ROOT:
-                    if parts.fragment and unquote(parts.fragment) not in anchors(doc):
-                        problems.append(f"{doc.name}:{number}: missing heading {dest}")
+                elif parts.fragment and (
+                    (rel and target.is_file() and target.suffix.lower() == ".md")
+                    or (not rel and doc.parent == ROOT and doc.name in {"README.md", "Guide.md"})
+                ):
+                    if target not in headings_by_target:
+                        headings_by_target[target] = anchors(target)
+                    if unquote(parts.fragment) not in headings_by_target[target]:
+                        problems.append(f"{doc.relative_to(ROOT)}:{number}: missing heading {dest}")
     if problems:
         print("\n".join(problems), file=sys.stderr)
         return 1
