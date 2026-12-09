@@ -1,124 +1,53 @@
-# Comprehensive Battery Status Guide for Termux:API
+# Read battery status with Termux:API
 
-This guide provides a detailed explanation of how to monitor and analyze battery information using Termux:API, including advanced usage patterns and best practices.
+Set up the Android add-on and the Termux package using the [Termux:API guide](../setup_termux_api.md). In Termux, install the JSON parser with `pkg install jq`.
 
-## Prerequisites
+## Take one reading
 
-- Termux app installed from F-Droid or Google Play Store
-- Termux:API app installed from the same source as Termux
-- Termux:API package installed (`pkg install termux-api`)
-- `jq` package for JSON parsing (`pkg install jq`)
-
-## Script Description
-
-The following script demonstrates various methods to retrieve and display battery information:
+Save this as `battery_status.sh` in your private Termux home, then run `bash battery_status.sh`. It calls the Android API once, so the charge level, charging state, and warning all come from the same response. Missing optional fields appear as `unknown`.
 
 ```bash
 #!/data/data/com.termux/files/usr/bin/bash
 
-# Function to display separator
-print_separator() {
-    echo "----------------------------------------"
-}
-
-# Get complete battery status
-echo "📱 Fetching battery information..."
-print_separator
-
-echo "Raw Battery Data:"
-termux-battery-status
-print_separator
-
-# Parse and display specific information
-STATUS=$(termux-battery-status | jq -r '.status')
-PERCENTAGE=$(termux-battery-status | jq -r '.percentage')
-TEMPERATURE=$(termux-battery-status | jq -r '.temperature')
-HEALTH=$(termux-battery-status | jq -r '.health')
-PLUGGED=$(termux-battery-status | jq -r '.plugged')
-
-echo "Detailed Battery Information:"
-echo "🔋 Status: $STATUS"
-echo "📊 Charge Level: $PERCENTAGE%"
-echo "🌡️ Temperature: $TEMPERATURE°C"
-echo "❤️ Health: $HEALTH"
-echo "🔌 Power Source: $PLUGGED"
-print_separator
-
-# Add battery level warning
-if [ $PERCENTAGE -lt 20 ]; then
-    echo "⚠️ Warning: Battery level is low!"
+if ! command -v jq >/dev/null 2>&1; then
+    printf '%s\n' 'Install jq first: pkg install jq' >&2
+    exit 1
 fi
+if ! reading=$(termux-battery-status); then
+    printf '%s\n' 'Termux:API did not return a battery reading.' >&2
+    exit 1
+fi
+
+if ! summary=$(printf '%s\n' "$reading" | jq -ers '
+    select(length == 1) | .[0] | objects
+    | def percent: numbers | select(. >= 0 and . <= 100 and . == floor);
+      def field_label: strings | select(length > 0);
+      def degrees: numbers | "\(.)°C";
+      (.percentage | percent) as $charge
+    | "Charge level: \($charge)%",
+      "Status: \((.status | field_label) // "unknown")",
+      "Temperature: \((.temperature | degrees) // "unknown")",
+      "Health: \((.health | field_label) // "unknown")",
+      "Power source: \((.plugged | field_label) // "unknown")",
+      (if $charge < 20 then "Warning: battery charge is below 20%." else empty end)
+' 2>/dev/null); then
+    printf '%s\n' 'No usable battery percentage in the Termux:API response.' >&2
+    exit 1
+fi
+printf '%s\n' "$summary"
 ```
 
-## Installation and Setup
+For example:
 
-1. Create the script:
-   ```bash
-   nano battery_status.sh
-   ```
-
-2. Copy the script content above
-
-3. Make it executable:
-   ```bash
-   chmod +x battery_status.sh
-   ```
-
-4. Run the script:
-   ```bash
-   ./battery_status.sh
-   ```
-
-## Sample Output
-
-```
-📱 Fetching battery information...
-----------------------------------------
-Raw Battery Data:
-{
-    "health": "GOOD",
-    "percentage": 85,
-    "plugged": "UNPLUGGED",
-    "status": "DISCHARGING",
-    "temperature": 28.5
-}
-----------------------------------------
-Detailed Battery Information:
-🔋 Status: DISCHARGING
-📊 Charge Level: 85%
-🌡️ Temperature: 28.5°C
-❤️ Health: GOOD
-🔌 Power Source: UNPLUGGED
-----------------------------------------
+```text
+Charge level: 19%
+Status: DISCHARGING
+Temperature: 28.5°C
+Health: GOOD
+Power source: UNPLUGGED
+Warning: battery charge is below 20%.
 ```
 
-## Advanced Usage
+The script reports an error instead of inventing a charge level when the API call fails, the JSON is invalid, or the percentage is unavailable. To inspect what your phone actually returns, run `termux-battery-status` on its own. See the [upstream battery implementation](https://github.com/termux/termux-api/blob/master/app/src/main/java/com/termux/api/apis/BatteryStatusAPI.java) for the fields the add-on can report.
 
-### Automated Monitoring
-You can combine this script with `cron` or create a loop for continuous monitoring:
-
-```bash
-while true; do
-    ./battery_status.sh
-    sleep 300  # Check every 5 minutes
-done
-```
-
-### Integration Ideas
-- Send notifications when battery is low
-- Log battery statistics over time
-- Create battery usage reports
-- Trigger actions based on battery status
-
-## Troubleshooting
-
-If you encounter issues:
-1. Verify Termux:API app permissions
-2. Ensure all required packages are installed
-3. Check if Termux:API service is running
-4. Verify script permissions
-
-## Related Commands
-- `termux-battery-status`: Get battery information
-- `termux-notification`: Send notifications
-- `termux-toast`: Show quick messages
+If you take readings periodically, test on your own phone before depending on the timing. Android can stop the Termux process or delay background execution; this script is not a replacement for a system battery alert.
