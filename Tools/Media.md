@@ -96,10 +96,23 @@ ffmpeg -i input.mp3 output.wav
 ```
 
 #### Trim a Video
-Trim a video from 00:10 to 00:20:
+Make a ten-second clip starting at 00:10 (ending at 00:20). Use different input and output names:
+
 ```bash
-ffmpeg -i input.mp4 -ss 00:10 -to 00:20 -c copy output.mp4
+ffmpeg -n -ss 00:00:10 -i "input.mp4" -t 10 \
+  -map 0:v:0 -map '0:a:0?' -c:v libx264 -preset veryfast -crf 20 \
+  -c:a aac "clip.mp4"
 ```
+
+- `-ss` seeks to the start time; `-t 10` is the output duration, not the end timestamp. Re-encoding lets FFmpeg discard frames before the requested start even when the nearest keyframe is earlier. Boundaries still follow the source frame and sample timing.
+- The command keeps the first video stream and the first audio stream if present. Extra tracks and subtitles are not copied, and `-n` refuses to overwrite an existing output.
+- Play the start of the new clip to check the intended frame and audio. To inspect both stream durations, run:
+
+  ```bash
+  ffprobe -v error -show_entries stream=codec_type,start_time,duration -of json "clip.mp4"
+  ```
+
+  For an input that covers the full interval, expect about ten seconds; codec timing can cause small differences. Stream copy with `-c copy` is faster and avoids re-encoding, but is not a substitute for an accurate cut between keyframes. See the [FFmpeg command reference](https://ffmpeg.org/ffmpeg.html).
 
 #### Extract Audio from Video
 Extract audio from a video file:
@@ -109,9 +122,8 @@ ffmpeg -i input.mp4 -q:a 0 -map a output.mp3
 
 **Explanation:**
 - `-i`: Input file.
-- `-ss`: Start time.
-- `-to`: End time.
-- `-c copy`: Copy codec without re-encoding.
+- `-q:a 0`: Choose the highest quality of the variable-bitrate MP3 encoder.
+- `-map a`: Select audio streams from the input.
 
 ---
 
