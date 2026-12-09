@@ -57,7 +57,7 @@ Cool Stuff/
 - **[auto_clean.md](Automation/automation_examples/auto_clean.md)**  
   Clean temporary files and caches daily.
 - **[auto_update.md](Automation/automation_examples/auto_update.md)**  
-  Keep packages and repositories up-to-date automatically.
+  Review package updates interactively and retire the old unattended job.
 
 ---
 
