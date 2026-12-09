@@ -66,8 +66,8 @@ Set up Azure integration in Termux. This guide includes installing the Azure CLI
 
 ## Containers
 
-### 1. [docker_setup.md](Containers/docker_setup.md)
-Install and configure Docker in Termux to create and manage containers. Use Docker for application development, testing, and deployment.
+### [Docker and PRoot from Termux](Containers/docker_setup.md)
+Choose a Linux userspace on Android or run Docker Engine and Compose on a supported host.
 
 ---
 
@@ -103,7 +103,7 @@ To get started with these guides:
 2. Explore the relevant `.md` files based on your needs:
    - For CI/CD: Start with [ci_cd_pipeline.md](CI_CD/ci_cd_pipeline.md).
    - For cloud integration: Refer to [aws_integration.md](Cloud_Integration/aws_integration.md) or [azure_integration.md](Cloud_Integration/azure_integration.md).
-   - For containers: Follow [docker_setup.md](Containers/docker_setup.md).
+   - For containers or a Linux userspace: See [Docker and PRoot from Termux](Containers/docker_setup.md).
    - For development environments: Explore the guides in the [Dev_Environment](Dev_Environment/) folder.
 
 ---
