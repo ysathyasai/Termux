@@ -1,284 +1,50 @@
-# Ruby Programming Guide for Termux
+# Ruby on Termux
 
-This guide explains how to set up and use the Ruby programming language in Termux. Ruby is a dynamic, object-oriented programming language known for its simplicity and productivity. By following this guide, you can write, run, and debug Ruby programs directly on your Android device.
+Install Ruby with Termux's package manager, then run your first program from private storage. Start with a working [Termux session](../General/BasicSetup.md). You do not need root, a desktop Ruby version manager, or Android shared-storage permission for this guide.
 
----
+## Install and verify
 
-## Table of Contents
-
-1. [Overview](#overview)
-2. [Prerequisites](#prerequisites)
-3. [Installation](#installation)
-   - [Step 1: Update Termux Packages](#step-1-update-termux-packages)
-   - [Step 2: Install Ruby](#step-2-install-ruby)
-4. [Development Environment](#development-environment)
-   - [Essential Tools](#essential-tools)
-   - [Version Management](#version-management)
-5. [Project Structure](#project-structure)
-6. [Writing and Running Ruby Programs](#writing-and-running-ruby-programs)
-7. [Example Programs](#example-programs)
-8. [Troubleshooting](#troubleshooting)
-9. [Additional Resources](#additional-resources)
-10. [Conclusion](#conclusion)
-
----
-
-## Overview
-
-Ruby is a versatile programming language that emphasizes simplicity and productivity. It is widely used for web development (e.g., Ruby on Rails), scripting, automation, and more. In this guide, we'll set up Ruby in Termux, configure essential tools, create projects, and explore common workflows for development.
-
----
-
-## Prerequisites
-
-Before proceeding, ensure the following:
-
-- **Termux App**: Latest version installed from the Play Store or F-Droid.
-- **Storage Permission**: Granted to Termux (`termux-setup-storage`).
-- **Internet Connection**: A stable internet connection is required for downloading packages and tools.
-- **Device Storage**: Ensure sufficient free storage space (at least 1 GB recommended).
-
----
-
-## Installation
-
-### Step 1: Update Termux Packages
-Ensure all Termux packages are up to date:
-```bash
-pkg update && pkg upgrade
-```
-
-### Step 2: Install Ruby
-Install Ruby using the Termux package manager:
-```bash
+```sh
+pkg update
 pkg install ruby
-```
-
-Verify the installation:
-```bash
 ruby --version
-```
-You should see the installed version of Ruby (e.g., `ruby 3.x.x`).
-
----
-
-## Development Environment
-
-### Essential Tools
-
-Install essential tools for Ruby development:
-
-1. Update RubyGems (Ruby's package manager):
-   ```bash
-   gem update --system
-   ```
-
-2. Install Bundler for dependency management:
-   ```bash
-   gem install bundler
-   ```
-
-3. Install Solargraph for code intelligence:
-   ```bash
-   gem install solargraph
-   ```
-
-4. Install RuboCop for linting and code quality checks:
-   ```bash
-   gem install rubocop
-   ```
-
----
-
-## Version Management
-
-Use **rbenv** to manage multiple Ruby versions:
-
-1. Install `rbenv`:
-   ```bash
-   pkg install rbenv
-   ```
-
-2. Initialize `rbenv`:
-   ```bash
-   rbenv init
-   ```
-
-3. Add `rbenv` to your shell configuration:
-   ```bash
-   echo 'eval "$(rbenv init -)"' >> ~/.bashrc
-   source ~/.bashrc
-   ```
-
-4. Install different Ruby versions:
-   ```bash
-   rbenv install 2.7.0
-   rbenv install 3.0.0
-   ```
-
-5. Set a global Ruby version:
-   ```bash
-   rbenv global 3.0.0
-   ```
-
-6. Verify the selected Ruby version:
-   ```bash
-   ruby --version
-   ```
-
----
-
-## Project Structure
-
-A typical Ruby project follows this structure:
-```
-project/
-├── lib/
-│   └── main.rb       # Main entry point
-├── spec/
-│   └── main_spec.rb  # Test cases
-└── Gemfile           # Dependency management
+gem --version
 ```
 
-### Creating a New Project
-1. Create a new directory for your project:
-   ```bash
-   mkdir ~/ruby-project
-   cd ~/ruby-project
-   ```
+Use [the package-management guide](../General/PackageManagement.md) if the mirror is unavailable or asks you to resolve an upgrade. Keep Ruby and RubyGems on the Termux package upgrade path rather than replacing RubyGems separately.
 
-2. Create a `Gemfile`:
-   ```bash
-   nano Gemfile
-   ```
+## Run your first script
 
-3. Add dependencies to the `Gemfile`:
-   ```ruby
-   source 'https://rubygems.org'
-
-   gem 'rspec'
-   ```
-
-4. Install dependencies:
-   ```bash
-   bundle install
-   ```
-
-5. Create a `lib/main.rb` file:
-   ```bash
-   nano lib/main.rb
-   ```
-
-6. Add the following code:
-   ```ruby
-   def greet(name)
-     "Hello, #{name}!"
-   end
-
-   puts greet("World")
-   ```
-
-7. Run the program:
-   ```bash
-   ruby lib/main.rb
-   ```
-
-Output:
-```
-Hello, World!
+```sh
+mkdir -p "$HOME/projects/ruby-hello"
+cd "$HOME/projects/ruby-hello"
 ```
 
----
+Create `hello.rb` in that directory:
 
-## Writing and Running Ruby Programs
-
-### Hello World Example
-Create a simple Ruby program:
 ```ruby
-puts "Hello, Ruby!"
+name = ARGV.fetch(0, "Ruby")
+puts "Hello, #{name}!"
 ```
 
-Run the program:
-```bash
+Check its syntax and run it:
+
+```sh
+ruby -c hello.rb
 ruby hello.rb
+ruby hello.rb Termux
 ```
 
-Output:
-```
-Hello, Ruby!
-```
+The commands print `Syntax OK`, `Hello, Ruby!`, and `Hello, Termux!`. No gems or network access are needed for this example after installation.
 
-### Using Gems
-Install and use gems (libraries) in your Ruby programs. For example, install the `nokogiri` gem for XML parsing:
-```bash
-gem install nokogiri
-```
+## Manage project dependencies
 
-Write a script to parse an XML file:
-```ruby
-require 'nokogiri'
-
-xml = <<-XML
-<root>
-  <item>Item 1</item>
-  <item>Item 2</item>
-</root>
-XML
-
-doc = Nokogiri::XML(xml)
-doc.xpath('//item').each do |item|
-  puts item.text
-end
-```
-
-Run the script:
-```bash
-ruby parse_xml.rb
-```
-
-Output:
-```
-Item 1
-Item 2
-```
-
----
+If an existing project has a `Gemfile`, check `bundle --version`, then follow that project's Ruby and Bundler version requirements. Use `bundle install` from that directory and run its commands with `bundle exec`. Keep `Gemfile.lock` under version control for applications so collaborators resolve the same dependency versions. A project that requires a different Ruby version may need a separate environment rather than a change to your main Termux installation.
 
 ## Troubleshooting
 
-### 1. Gem Installation Fails
-- **Cause**: Missing development tools like `ruby-dev`, `make`, or `clang`.
-- **Solution**:
-  Install the required tools:
-  ```bash
-  pkg install ruby-dev make clang
-  ```
+- **Ruby not found:** Make sure you installed it in the same environment where you are running it. A PRoot Linux guest has a separate package manager from the main Termux shell.
+- **A gem fails to compile a native extension:** Read the first compiler error and the gem's upstream requirements. The [Termux Ruby package recipe](https://github.com/termux/termux-packages/blob/master/packages/ruby/build.sh) declares the build tools it recommends. If needed, run `pkg install clang make pkg-config` and install the specific library the gem requires; there is no separate Ruby development package to install. Some gems do not support Android.
+- **The gem registry reports a certificate error:** Check the phone's date and time, then update packages and certificates through Termux. Do not disable TLS verification.
 
-### 2. SSL Problems
-- **Cause**: SSL certificate issues during gem installation.
-- **Solution**:
-  Install OpenSSL tools:
-  ```bash
-  pkg install openssl-tool
-  ```
-
-### 3. Slow Performance
-- **Cause**: High resource usage during execution.
-- **Solution**:
-  Close unnecessary apps to free up memory.
-  Use lightweight scripts for testing.
-
----
-
-## Additional Resources
-
-- [Ruby Documentation](https://www.ruby-lang.org/en/documentation/)
-- [RubyGems Documentation](https://guides.rubygems.org/)
-- [RSpec Documentation](https://rspec.info/documentation/)
-- [RuboCop Documentation](https://docs.rubocop.org/)
-
----
-
-## Conclusion
-
-By following this guide, you can set up and use Ruby in Termux to write, run, and debug programs. Whether you're building web applications, automating tasks, or experimenting with libraries, this setup provides a robust environment for Ruby development. Combine it with tools like `Bundler`, `RSpec`, and `RuboCop` for a professional workflow. Enjoy exploring the power of Ruby on your Android device!
+See the [Ruby documentation](https://www.ruby-lang.org/en/documentation/), [RubyGems guides](https://guides.rubygems.org/), and [Bundler documentation](https://bundler.io/guides/getting_started.html).
