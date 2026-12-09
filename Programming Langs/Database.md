@@ -15,60 +15,56 @@ pkg update && pkg upgrade
 
 ## SQLite
 
-### Step 2: Install SQLite
-To install SQLite in Termux, run the following command:
+SQLite needs no database server. In native Termux, install the command-line shell:
+
 ```sh
 pkg install sqlite
+sqlite3 --version
 ```
 
-### Step 3: Using SQLite
-After installation, you can start using SQLite by typing:
+Running `sqlite3` without a filename opens a temporary in-memory database. Use that for disposable practice only. To keep data between sessions, give the command a database filename.
+
+### Create and reopen a practice database
+
+Run the following in Termux. It creates a new private directory, so the example will not update an existing database. Keep the directory path printed at the end.
+
 ```sh
-sqlite3
-```
-
-### Step 4: Basic SQLite Commands
-Here are some basic SQLite commands to get you started:
-
-#### Creating a Database
-To create a new database, use the following command:
-```sh
-sqlite3 mydatabase.db
-```
-
-#### Creating a Table
-To create a table in the database:
-```sql
-CREATE TABLE users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    email TEXT NOT NULL UNIQUE
+(
+    set -eu
+    umask 077
+    demo=$(mktemp -d "$HOME/termux-sqlite.XXXXXX")
+    db="$demo/tasks.db"
+    sqlite3 -batch -bail "$db" <<'SQL'
+BEGIN;
+CREATE TABLE tasks (
+    id INTEGER PRIMARY KEY,
+    title TEXT NOT NULL UNIQUE,
+    done INTEGER NOT NULL DEFAULT 0 CHECK (done IN (0, 1))
 );
+INSERT INTO tasks (id, title) VALUES (1, 'Study SQL');
+UPDATE tasks SET done = 1 WHERE id = 1;
+COMMIT;
+SQL
+    sqlite3 -batch -bail "$db" 'SELECT id, title, done FROM tasks ORDER BY id;'
+    printf 'Database file: %s\n' "$db"
+)
 ```
 
-#### Inserting Data
-To insert data into the table:
+The second `sqlite3` process reopens the database and should print `1|Study SQL|1`. The first process uses `-bail` to stop on an error rather than carrying on to `COMMIT`.
+
+### Experiment without keeping a change
+
+Run `sqlite3` with the printed database path in quotes to open it interactively. At its prompt, try:
+
 ```sql
-INSERT INTO users (name, email) VALUES ('John Doe', 'john@example.com');
+BEGIN;
+DELETE FROM tasks WHERE id = 1;
+SELECT COUNT(*) FROM tasks;
+ROLLBACK;
+SELECT COUNT(*) FROM tasks;
 ```
 
-#### Querying Data
-To query data from the table:
-```sql
-SELECT * FROM users;
-```
-
-#### Updating Data
-To update data in the table:
-```sql
-UPDATE users SET email = 'john.doe@example.com' WHERE name = 'John Doe';
-```
-
-#### Deleting Data
-To delete data from the table:
-```sql
-DELETE FROM users WHERE name = 'John Doe';
-```
+The counts are `0` and then `1`: the first query sees the uncommitted deletion, and `ROLLBACK` undoes it. Type `.quit` on its own line when done. See the [SQLite command-line guide](https://sqlite.org/cli.html) for the difference between SQL statements and dot commands.
 
 ## MySQL (MariaDB)
 
