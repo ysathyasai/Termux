@@ -80,7 +80,7 @@ Set up Emacs as your text editor or IDE in Termux. Customize Emacs for coding, d
 Integrate JetBrains tools like IntelliJ IDEA or PyCharm with Termux. This guide explains how to use remote development features.
 
 ### 3. [setup_neovim.md](Dev_Environment/setup_neovim.md)
-Install and configure Neovim for efficient coding. Learn how to add plugins, themes, and keybindings.
+Start Neovim with a small offline configuration and built-in file tools.
 
 ### 4. [setup_tmux.md](Dev_Environment/setup_tmux.md)
 Set up Tmux for terminal multiplexing. Use Tmux to manage multiple terminal sessions, split windows, and automate workflows.
